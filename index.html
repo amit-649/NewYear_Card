@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy New Year 2026! 🥂</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CORE STYLES --- */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            font-family: 'Playfair Display', serif; 
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100dvh; 
+            color: white;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        /* --- LAYERS --- */
+        
+        /* 1. Background Photo (Full Screen) */
+        #bg-photo {
+            position: absolute;
+            top: -5%; left: -5%; width: 110%; height: 110%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0; 
+            transition: opacity 1.5s ease-in-out, transform 15s ease; /* Smooth Ken Burns */
+            z-index: 0;
+            filter: brightness(0.4); 
+            will-change: transform, opacity;
+        }
+
+        /* 2. Fireworks Canvas */
+        #fireworks-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* 3. Vignette */
+        .vignette {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(0,0,0,0) 20%, rgba(0,0,0,0.9) 100%);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        /* --- ENVELOPE (Opening Scene) --- */
+        #envelope-wrapper {
+            position: absolute;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background: #1a1a1a;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom-left-radius: 5px;
+            border-bottom-right-radius: 5px;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Flap */
+        .flap {
+            position: absolute;
+            top: 0; left: 0;
+            width: 0; height: 0; 
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #282828; 
+            transform-origin: top;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 5;
+        }
+
+        /* Gold Border */
+        .envelope::after {
+            content: '';
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            pointer-events: none;
+        }
+
+        /* Seal */
+        .seal {
+            position: absolute;
+            top: 40px;
+            width: 50px; height: 50px;
+            background: radial-gradient(circle, #FFD700, #B8860B);
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            z-index: 6;
+            display: flex; justify-content: center; align-items: center;
+            font-family: 'Cinzel', serif; font-weight: bold; font-size: 14px;
+            color: #3d3000;
+            transition: transform 0.4s ease, opacity 0.4s ease;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+        }
+
+        .tap-hint {
+            margin-top: 40px;
+            font-family: 'Lato', sans-serif;
+            font-size: 12px; letter-spacing: 4px;
+            text-transform: uppercase; color: #d4af37;
+            animation: pulse 2s infinite;
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        /* --- STORY TEXT (Floating in Sky) --- */
+        #story-container {
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            width: 85%;
+            max-width: 700px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+            display: none; /* Hidden until envelope opens */
+        }
+
+        .main-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            line-height: 1.3;
+            color: #fff;
+            text-shadow: 0 4px 20px rgba(0,0,0,1), 0 0 10px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .sub-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            color: rgba(255,255,255,0.9);
+            font-style: italic;
+            margin-bottom: 50px;
+            text-shadow: 0 2px 10px rgba(0,0,0,1);
+        }
+
+        /* Navigation Hint */
+        .nav-hint {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 20px;
+            text-shadow: 0 2px 5px rgba(0,0,0,1);
+        }
+
+        /* Prediction Button */
+        .prediction-btn {
+            background: rgba(0,0,0,0.6);
+            border: 1px solid #d4af37;
+            padding: 15px 40px;
+            color: #d4af37;
+            font-family: 'Cinzel', serif;
+            text-transform: uppercase; letter-spacing: 2px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+            display: none; 
+            backdrop-filter: blur(5px);
+        }
+        
+        .prediction-btn:hover {
+            background: #d4af37; color: #000;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.6);
+        }
+
+        .prediction-result {
+            margin-top: 30px;
+            font-size: 28px; color: #FFD700;
+            font-family: 'Dancing Script', cursive;
+            opacity: 0; transition: opacity 1s;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .glow-year {
+            font-size: 60px;
+            display: block;
+            color: #FFD700;
+            margin-top: 15px;
+            animation: textGlow 2s infinite alternate;
+        }
+
+        /* Animations */
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } }
+        @keyframes textGlow {
+            from { text-shadow: 0 0 10px #FFD700, 0 0 20px #FF8C00; }
+            to { text-shadow: 0 0 30px #FFD700, 0 0 50px #FF8C00, 0 0 70px #FFA500; }
+        }
+
+        /* Envelope States */
+        .envelope-open .flap { transform: rotateX(180deg); z-index: 0; }
+        .envelope-open .seal { opacity: 0; transform: scale(1.5); }
+        .envelope-gone { opacity: 0; transform: scale(1.5); pointer-events: none; }
+        .story-active { opacity: 1; transform: translateY(0); display: block !important; }
+
+        @media (max-width: 600px) {
+            .main-text { font-size: 36px; }
+            .sub-text { font-size: 18px; }
+            .glow-year { font-size: 50px; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="aud.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="bg-photo"></div>
+    <canvas id="fireworks-canvas"></canvas>
+    <div class="vignette"></div>
+
+    <!-- ENVELOPE -->
+    <div id="envelope-wrapper" onclick="openEnvelope()">
+        <div class="envelope">
+            <div class="flap"></div>
+            <div class="seal" id="seal-text">Open</div>
+        </div>
+        <div class="tap-hint">Tap to Open</div>
+    </div>
+
+    <!-- STORY TEXT -->
+    <div id="story-container" onclick="nextSlide()">
+        <div class="main-text" id="text-main"></div>
+        <div class="sub-text" id="text-sub"></div>
+        
+        <button class="prediction-btn" id="pred-btn" onclick="revealPrediction(event)">Reveal 2026 Vibe</button>
+        <div id="prediction-result" class="prediction-result"></div>
+
+        <div class="nav-hint" id="nav-hint">Tap to Continue</div>
+    </div>
+
+    <script>
+        // ============================================
+        // 1. DATA & CONFIG
+        // ============================================
+        
+        const slides = [
+            {
+                img: "https://images.unsplash.com/photo-1467810563316-b5476525c0f9?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80", 
+                main: "As the year comes to a close...",
+                sub: "I wanted to take a moment to reflect."
+            },
+            {
+                img: "boy.jpg", 
+                main: "2025 gave us moments, memories, and lessons.",
+                sub: "Some days were hard, but we made it through."
+            },
+            {
+                img: "dawn.jpg", 
+                main: "Now, a fresh chapter is waiting.",
+                sub: "365 new pages to write your story."
+            },
+            {
+                img: "japan_gate.jpg", 
+                main: "I wish you peace, success, and endless joy.",
+                sub: "May you find exactly what you are looking for."
+            },
+            {
+                // DEFAULT (Replaced if Bunnu)
+                img: "download.jpg", 
+                main: "Looking forward to growing, laughing, and celebrating more with you.",
+                sub: "Here's to the beautiful chaos of life."
+            },
+            {
+                // FINALE
+                img: "2026.webp", 
+                main: "Happy New Year <span class='glow-year'>2026</span>",
+                sub: "Here's to us, and to the future.",
+                isFinale: true
+            }
+        ];
+
+        const predictions = [
+            "2026: The Year of Travel ✈️",
+            "Abundance & Wealth 💰",
+            "Peace & Quiet Days 🌿",
+            "A Massive Career Win 🚀",
+            "New Connections 🥂",
+            "Dreams Coming True ✨",
+            "Love & Laughter ❤️"
+        ];
+
+        // ============================================
+        // 2. SETUP
+        // ============================================
+
+        let currentSlide = 0;
+        const bgPhoto = document.getElementById('bg-photo');
+        const textMain = document.getElementById('text-main');
+        const textSub = document.getElementById('text-sub');
+        const storyContainer = document.getElementById('story-container');
+        const audio = document.getElementById('bg-music');
+        const navHint = document.getElementById('nav-hint');
+
+        function random(min, max) { return Math.random() * (max - min) + min; }
+
+        // ============================================
+        // 3. MAGIC URL & BUNNU LOGIC
+        // ============================================
+        function checkUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const name = params.get('name');
+            const note = params.get('note');
+            
+            if(name) {
+                document.getElementById('seal-text').innerText = name.substring(0, 8);
+                slides[0].main = `Hey ${name},<br>As the year ends...`;
+
+                if (name.toLowerCase() === 'bunnu') {
+                    slides[4].main = "Thanks Bunnu for being there for me, understanding me when no one else did... 🫂";
+                    slides[4].sub = "I am really blessed to have you as my sister. Love you Bunnu 🩵";
+                }
+            }
+            if(note) slides[1].sub = note;
+        }
+        checkUrlParams();
+
+        // ============================================
+        // 4. SPARKLER CURSOR
+        // ============================================
+        document.addEventListener('mousemove', (e) => createSparkler(e.clientX, e.clientY));
+        document.addEventListener('touchmove', (e) => createSparkler(e.touches[0].clientX, e.touches[0].clientY));
+
+        function createSparkler(x, y) {
+            if(Math.random() > 0.3) return; 
+            const spark = document.createElement('div');
+            spark.style.position = 'absolute';
+            spark.style.left = x + 'px'; spark.style.top = y + 'px';
+            spark.style.width = '2px'; spark.style.height = '2px';
+            spark.style.background = '#fff'; 
+            spark.style.boxShadow = '0 0 4px #FFD700, 0 0 8px #FF4500';
+            spark.style.borderRadius = '50%'; spark.style.pointerEvents = 'none'; spark.style.zIndex = '9999';
+            document.body.appendChild(spark);
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = Math.random() * 30 + 10;
+            const tx = Math.cos(angle) * velocity;
+            const ty = Math.sin(angle) * velocity + 20;
+
+            const animation = spark.animate([
+                { transform: 'translate(0,0) scale(1)', opacity: 1 },
+                { transform: `translate(${tx}px, ${ty}px) scale(0)`, opacity: 0 }
+            ], { duration: 600, easing: 'ease-out' });
+            animation.onfinish = () => spark.remove();
+        }
+
+        // ============================================
+        // 5. ENVELOPE LOGIC
+        // ============================================
+        function openEnvelope() {
+            const wrapper = document.getElementById('envelope-wrapper');
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio waiting"));
+            
+            wrapper.classList.add('envelope-open');
+
+            setTimeout(() => {
+                wrapper.classList.add('envelope-gone');
+                storyContainer.style.display = 'block'; 
+                loadSlide(0);
+                startFireworksLoop(); 
+            }, 800);
+        }
+
+        // ============================================
+        // 6. SLIDESHOW LOGIC (FIXED BG ISSUE)
+        // ============================================
+        function loadSlide(index) {
+            const data = slides[index];
+            
+            // 1. Fade OUT Text & Background
+            storyContainer.style.opacity = 0;
+            bgPhoto.style.opacity = 0;
+            bgPhoto.style.transform = "scale(1)"; 
+
+            setTimeout(() => {
+                // 2. Change Content (While hidden)
+                textMain.innerHTML = data.main;
+                textSub.innerHTML = data.sub;
+                
+                // IMPORTANT: Change Image Source
+                bgPhoto.style.backgroundImage = `url('${data.img}')`;
+                
+                if (data.isFinale) {
+                    navHint.style.display = 'none';
+                    document.getElementById('pred-btn').style.display = 'inline-block';
+                    launchFinaleFireworks(); 
+                }
+
+                // 3. Fade IN (New Text & New Image)
+                // Small delay ensures DOM update
+                setTimeout(() => {
+                    storyContainer.style.opacity = 1;
+                    bgPhoto.style.opacity = 0.6; // Not 1, to keep text readable
+                    bgPhoto.style.transform = "scale(1.1)"; 
+                }, 100);
+
+            }, 800); // Wait for fade out to finish
+        }
+
+        function nextSlide() {
+            if (currentSlide >= slides.length - 1) return;
+            currentSlide++;
+            loadSlide(currentSlide);
+        }
+
+        function revealPrediction(e) {
+            e.stopPropagation();
+            const btn = document.getElementById('pred-btn');
+            const res = document.getElementById('prediction-result');
+            
+            btn.style.display = 'none';
+            res.innerHTML = predictions[Math.floor(Math.random() * predictions.length)];
+            res.style.opacity = 1;
+            
+            for(let i=0; i<8; i++) {
+                setTimeout(() => launchRocket(Math.random()*canvas.width), i*150);
+            }
+        }
+
+        // ============================================
+        // 7. FIREWORKS
+        // ============================================
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let rockets = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                const angle = random(0, Math.PI * 2);
+                const speed = random(1, 5); 
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1; this.gravity = 0.04; this.decay = random(0.008, 0.015); 
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy; this.vy += this.gravity; this.alpha -= this.decay;
+            }
+            draw() {
+                ctx.save(); ctx.globalAlpha = this.alpha; ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+        }
+
+        class Rocket {
+            constructor(x) {
+                this.x = x; this.y = canvas.height;
+                this.targetY = random(50, canvas.height / 2.5); 
+                this.speed = random(8, 12); this.color = `hsl(${random(0, 360)}, 100%, 60%)`; 
+                this.dead = false;
+            }
+            update() {
+                this.y -= this.speed;
+                if (this.y <= this.targetY) {
+                    this.dead = true; explode(this.x, this.y, this.color);
+                }
+            }
+            draw() {
+                ctx.save(); ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(this.x-1, this.y, 2, 10); ctx.restore();
+            }
+        }
+
+        function explode(x, y, color) {
+            const count = window.innerWidth < 768 ? 30 : 80;
+            for(let i=0; i<count; i++) particles.push(new Particle(x, y, color));
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            rockets.forEach((r, i) => { r.update(); r.draw(); if(r.dead) rockets.splice(i, 1); });
+            particles.forEach((p, i) => { p.update(); p.draw(); if(p.alpha <= 0) particles.splice(i, 1); });
+        }
+        loop();
+
+        let fwInterval;
+        function launchRocket(x) { rockets.push(new Rocket(x || random(0, canvas.width))); }
+        function startFireworksLoop() {
+            fwInterval = setInterval(() => { if (Math.random() < 0.3) launchRocket(); }, 1000);
+        }
+        function launchFinaleFireworks() {
+            clearInterval(fwInterval);
+            const speed = window.innerWidth < 768 ? 1200 : 800;
+            setInterval(() => { launchRocket(); }, speed);
+        }
+
+    </script>
+</body>
+</html>
